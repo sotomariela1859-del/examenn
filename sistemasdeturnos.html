@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sistema de turnos</title>
+
+    <link rel="stylesheet" href="css/eslilobase.css">
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+
+    <div id="app">
+        <header>
+            <h1>sistema de turnos de atencion</h1>
+            <p>control de atencion de alumnos</p>
+        </header>
+
+        <main class="container">
+            <section class="panel">
+                <h2>escanear codigo qr</h2>
+                <button class="btn-blue" @click="iniciarscanner">activar camara</button>
+                <button class="btn-red" @click="detenerscanner">detener camara</button>
+                <div id="reader"></div>
+                <h3 v-if="mensaje">{{ mensaje }}</h3>
+            </section>
+
+            <section class="panel">
+                <h2>registrar alumno</h2>
+                <input v-model="nuevo.nombre" @keyup.enter="agregaralumno" placeholder="nombre del alumno">
+                <button class="btn-green" @click="agregaralumno">agregar alumno</button>
+            </section>
+
+            <section class="panel">
+                <h2>lista de alumnos</h2>
+                <input v-model="buscar" placeholder="buscar alumno" class="buscador">
+                <div class="tabla-contenedor">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>nombre del alumno</th>
+                                <th>estado</th>
+                                <th>acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="alumno in alumnosfiltrados" :key="alumno.id">
+                                <td>{{ alumno.nombre }}</td>
+                                <td>
+                                    <span :class="alumno.atendido ? 'atendido' : 'pendiente'">
+                                        {{ alumno.atendido ? 'atendido' : 'pendiente' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn-blue" @click="generarqr(alumno)">ver qr</button>
+                                    <button v-if="!alumno.atendido" class="btn-green" @click="marcaratendido(alumno)">atender</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel qr-modal" v-if="alumnoqr">
+                <h2>codigo qr del alumno</h2>
+                <h3>{{ alumnoqr.nombre }}</h3>
+                <div id="codigoQR"></div>
+                <button class="btn-gray" @click="alumnoqr=null">cerrar</button>
+            </section>
+        </main>
+    </div>
+
+    <script src="css/js/firebase.js"></script>
+    <script src="css/js/appp.js"></script>
+
+</body>
+</html>
